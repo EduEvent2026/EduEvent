@@ -47,7 +47,6 @@ class AttendanceRecord(Base):
         CHAR(36),
         ForeignKey("event_projections.id", ondelete="RESTRICT"),
         nullable=False,
-        index=True,
     )
     user_id: Mapped[str] = mapped_column(
         CHAR(36),

@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     app_name: str = "EduEvent - Attendance Service (Module 6)"
 
     database_url: str = (
-        "mysql+pymysql://eduevent:eduevent@localhost:3306/eduevent_attendance"
+        "mysql+pymysql://eduevent:eduevent@localhost:3307/eduevent_attendance"
     )
 
     model_config = SettingsConfigDict(
