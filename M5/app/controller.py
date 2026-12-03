@@ -56,6 +56,8 @@ class CalendarController(ICalendarAPI):
             value = dt.date.fromisoformat(raw_date)
         except ValueError:
             raise InvalidDateError("DATE_NOT_EXISTS",f"Data {raw_date} nie istnieje w kalendarzu.")
+        if not 1900 <= value.year <= 2100:
+            raise InvalidDateError("DATE_OUT_OF_RANGE", "Rok musi mieścić się w przedziale 1900-21001.")
         return value
 
 def _error_response(status: int, code: str, message: str) -> JSONResponse:
@@ -99,7 +101,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(EventsApiError)
     async def handle_events_api_error(request: Request, error: EventsApiError):
-        return _error_response(500, "EVENTS_UNAVAILABLE", "Moduł wydarzeń jest niedostępny.")
+        return _error_response(502, "EVENTS_UNAVAILABLE", "Moduł wydarzeń jest niedostępny.")
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(request: Request, error: StarletteHTTPException):

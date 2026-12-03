@@ -20,6 +20,9 @@ function color(category = "") {
   return `hsl(${h} 55% 36%)`;
 }
 
+const STATUS_PL = { PUBLISHED: "Opublikowane", CANCELLED: "Odwołane" };
+const isCancelled = (ev) => ev.status === "CANCELLED";
+
 export function mountCalendar(container, options = {}) {
   if (!container) {
     throw new Error("Brak kontenera kalendarza.");
@@ -82,6 +85,18 @@ export function mountCalendar(container, options = {}) {
   const title = el("h2", "edu-cal-title", "Ładowanie…");
   title.setAttribute("aria-live", "polite");
 
+  const picker = el("input", "edu-cal-date");
+  picker.type = "date";
+  picker.min = "1900-01-01";
+  picker.max = "2100-12-31";
+  picker.setAttribute("aria-label", "Wybierz datę");
+  picker.onchange = () => {
+    if (picker.value) {
+      state.date = parseIso(picker.value);
+      load();
+    }
+  };
+
   const views = el("div", "edu-cal-views");
   const viewBtns = [
     ["DAY", "Dzień"],
@@ -99,7 +114,7 @@ export function mountCalendar(container, options = {}) {
   });
 
   const bar = el("div", "edu-cal-bar");
-  bar.append(prev, todayBtn, next, title, views);
+  bar.append(prev, todayBtn, next, title, picker, views);
   const message = el("div");
   const content = el("div");
   root.append(bar, message, content);
@@ -152,7 +167,11 @@ export function mountCalendar(container, options = {}) {
       cell.append(el("div", "edu-cal-num", String(parseIso(day.date).getDate())));
 
       for (const ev of events.slice(0, 3)) {
-        const chip = el("span", "edu-cal-chip", `${fmtTime(ev.start)} ${ev.title}`);
+        const chip = el(
+          "span",
+          "edu-cal-chip" + (isCancelled(ev) ? " is-cancelled" : ""),
+          `${fmtTime(ev.start)} ${ev.title}`
+        );
         chip.style.background = color(ev.category);
         chip.title = ev.title ?? "";
         cell.append(chip);
@@ -196,14 +215,14 @@ export function mountCalendar(container, options = {}) {
         sec.append(el("p", "edu-cal-empty", "Brak wydarzeń tego dnia."));
       }
       for (const ev of events) {
-        const row = el("div", "edu-cal-event");
+        const row = el("div", "edu-cal-event" + (isCancelled(ev) ? " is-cancelled" : ""));
         row.append(el("div", "edu-cal-time", fmtRange(ev)));
 
         const info = el("div");
         info.append(
           el("strong", null, ev.title),
           el("div", "edu-cal-meta", ev.location),
-          el("div", "edu-cal-meta", `Prowadzący: ${ev.host ?? ""}`)
+          el("div", "edu-cal-meta", `Prowadzący: ${ev.host || "brak danych"}`)
         );
 
         const tags = el("div", "edu-cal-tags");
@@ -213,7 +232,7 @@ export function mountCalendar(container, options = {}) {
           tags.append(cat);
         }
         if (ev.status) {
-          tags.append(el("span", "edu-cal-tag edu-cal-tag-status", ev.status));
+          tags.append(el("span", "edu-cal-tag edu-cal-tag-status", STATUS_PL[ev.status] ?? ev.status));
         }
 
         row.append(info, tags);
@@ -261,6 +280,7 @@ export function mountCalendar(container, options = {}) {
     viewBtns.forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.view === state.view))
     );
+    picker.value = iso(state.date);
     showMessage("", "edu-cal-notice");
 
     try {
