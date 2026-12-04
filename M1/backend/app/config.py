@@ -12,18 +12,20 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    keycloak_url: str = "http://localhost:8080"
+    keycloak_url: str = "http://keycloak:8080"
+
+    keycloak_public_url: str = "http://localhost:8080"
+
     keycloak_realm: str = "eduevent"
 
-    # Klient publiczny
     keycloak_client_id: str = "eduevent-frontend"
 
-    # Klient confidential
     keycloak_admin_client_id: str = "eduevent-backend"
     keycloak_admin_client_secret: str = "eduevent-backend-secret"
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # --- Połączenia wewnętrzne (Docker) ---
     @property
     def issuer(self) -> str:
         return f"{self.keycloak_url}/realms/{self.keycloak_realm}"
@@ -35,6 +37,15 @@ class Settings(BaseSettings):
     @property
     def admin_api_base(self) -> str:
         return f"{self.keycloak_url}/admin/realms/{self.keycloak_realm}"
+
+    # --- Połączenia publiczne (Przeglądarka / Swagger UI) ---
+    @property
+    def public_issuer(self) -> str:
+        return f"{self.keycloak_public_url}/realms/{self.keycloak_realm}"
+
+    @property
+    def public_oidc_base(self) -> str:
+        return f"{self.public_issuer}/protocol/openid-connect"
 
 
 settings = Settings()

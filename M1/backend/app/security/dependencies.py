@@ -7,16 +7,16 @@ from app.exceptions import TokenNieprawidlowy
 from app.security.token_validator import TokenValidator
 
 oauth2_scheme = OAuth2AuthorizationCodeBearer(
-    authorizationUrl=f"{settings.oidc_base}/auth",
-    tokenUrl=f"{settings.oidc_base}/token",
+    authorizationUrl=f"{settings.public_oidc_base}/auth",
+    tokenUrl=f"{settings.public_oidc_base}/token",
 )
 
+# Walidator tokenów wewnątrz kontenera
 token_validator = TokenValidator(
     oidc_client=keycloak_oidc_client,
-    issuer=settings.issuer,
+    issuer=settings.public_issuer,
     client_id=settings.keycloak_client_id,
 )
-
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
     try:

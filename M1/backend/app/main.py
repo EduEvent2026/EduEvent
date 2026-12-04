@@ -6,13 +6,18 @@ from app.api import admin_api, user_api
 from app.config import settings
 from app.exceptions import KeycloakBlad, Konflikt, NieprawidlowaRola, NieZnaleziono
 
+KEYCLOAK_PUBLIC_URL = getattr(settings, "keycloak_public_url", "http://localhost:8080")
+
 app = FastAPI(
     title="EduEvent - moduł Użytkownicy i autoryzacja",
     swagger_ui_init_oauth={
-        "clientId": settings.keycloak_client_id,
+        "clientId": "eduevent-frontend",
         "usePkceWithAuthorizationCodeGrant": True,
         "additionalQueryStringParams": {"prompt": "login"},
     },
+    swagger_ui_parameters={
+        "oauth2RedirectUrl": "http://localhost:8000/docs/oauth2-redirect"
+    }
 )
 
 app.add_middleware(
