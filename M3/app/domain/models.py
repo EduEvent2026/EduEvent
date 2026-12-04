@@ -1,8 +1,10 @@
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Generic, Optional, TypeVar
 from uuid import UUID
 from pydantic import BaseModel, Field
+
+T = TypeVar("T")
 
 
 class EventStatus(str, Enum):
@@ -15,7 +17,7 @@ class EventStatus(str, Enum):
 class Category(BaseModel):
     id: UUID
     name: str
-    description: str
+    description: str = ""
 
 
 class EventSummary(BaseModel):
@@ -30,11 +32,18 @@ class EventSummary(BaseModel):
 
 class EventDetails(EventSummary):
     organizerId: UUID
-    description: str
+    description: str = ""
     capacity: int
     status: EventStatus
-    createdAt: datetime
-    updatedAt: datetime
+    createdAt: Optional[datetime] = None
+    updatedAt: Optional[datetime] = None
+
+
+class PageResponse(BaseModel, Generic[T]):
+    items: list[T]
+    total: int
+    page: int
+    size: int
 
 
 class EventFilterSort(BaseModel):
