@@ -25,3 +25,13 @@ M5/
 ├── docker-compose.yaml
 ├── requirements.txt
 └── readme.md
+```
+
+## API
+Wszystkie endpointy są typu `GET` i przyjmują wymagany parametr `date` w formacie `RRRR-MM-DD` (rok 1900–2100).
+ 
+| Endpoint | Opis |
+|---|---|
+| `/api/calendar/day?date=2026-11-24` | Widok dzienny |
+| `/api/calendar/week?date=2026-11-24` | Widok tygodniowy (poniedziałek–niedziela) |
+| `/api/calendar/month?date=2026-11-24` | Widok miesięczny |

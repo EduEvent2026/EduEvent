@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$", re.ASCII)
 
 class InvalidDateError(ValueError):
     """Data z żądania ma zły format albo nie istnieje."""
@@ -57,7 +57,7 @@ class CalendarController(ICalendarAPI):
         except ValueError:
             raise InvalidDateError("DATE_NOT_EXISTS",f"Data {raw_date} nie istnieje w kalendarzu.")
         if not 1900 <= value.year <= 2100:
-            raise InvalidDateError("DATE_OUT_OF_RANGE", "Rok musi mieścić się w przedziale 1900-21001.")
+            raise InvalidDateError("DATE_OUT_OF_RANGE", "Rok musi mieścić się w przedziale 1900-2100.")
         return value
 
 def _error_response(status: int, code: str, message: str) -> JSONResponse:
