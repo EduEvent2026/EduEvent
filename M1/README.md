@@ -17,12 +17,9 @@ Mikroserwis obłusujący rejestacje, logowanie i zarządzanie użytkownikami
 
 ## Uruchomienie
 ```aiignore
-docker compose up -d mysql keycloak
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+docker compose up --build -d
 ```
 | Usługa | Adres |
 |---|---|
-| Swagger (backend) | http://localhost:8000/docs |
-| Panel Keycloaka | http://localhost:8080 (login i hasło z `KEYCLOAK_ADMIN` i `KEYCLOAK_ADMIN_PASSWORD` w `.env`) |
+| Swagger (backend) | http://localhost:8000/docs|
+| Panel Keycloaka | http://0.0.0.0:8080/ (login i hasło z `KEYCLOAK_ADMIN` i `KEYCLOAK_ADMIN_PASSWORD` w `.env`) |

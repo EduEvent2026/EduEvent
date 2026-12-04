@@ -28,7 +28,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-    # start-dev = tryb developerski (HTTP, bez cache hostname). Na produkcji: "start" + HTTPS.
     command: start-dev --import-realm
     environment:
       KC_DB: mysql
@@ -42,6 +41,24 @@ services:
       - "8080:8080"
     volumes:
       - ./keycloak/eduevent-realm.json:/opt/keycloak/data/import/eduevent-realm.json:ro
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: eduevent-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      KEYCLOAK_URL: "http://keycloak:8080"
+      KEYCLOAK_PUBLIC_URL: "http://localhost:8080"
+    depends_on:
+      - keycloak
+    volumes:
+      - ./backend:/app
 
 volumes:
   mysql_data:
