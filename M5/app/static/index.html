@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduEvent: kalendarz</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Kalendarz zajęć</h1>
+    <div id="kalendarz"></div>
+  </main>
+  <script type="module">
+    import { mountCalendar } from "/static/calendar.js";
+    mountCalendar(document.querySelector("#kalendarz"), {
+      apiBase: "",              
+      initialView: "MONTH",
+      timeZone: "Europe/Warsaw",
+    });
+  </script>
+</body>
+</html>
