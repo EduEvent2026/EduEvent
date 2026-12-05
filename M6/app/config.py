@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     "http://keycloak:8080/realms/eduevent/protocol/openid-connect/certs"
     )
     http_timeout_seconds: float = 5.0
-    dev_mock_external_apis: bool = True
+    dev_mock_external_apis: bool = False
     dev_auth_bypass: bool = True
 
 

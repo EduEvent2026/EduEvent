@@ -27,17 +27,17 @@ def event_not_found_error() -> AppException:
     )
 
 
-def attendance_already_recorded_error() -> AppException:
+def participant_not_registered_error() -> AppException:
     return AppException(
         status_code=status.HTTP_409_CONFLICT,
-        code="ATTENDANCE_ALREADY_RECORDED",
-        message="Obecność tego uczestnika na tym wydarzeniu została już zarejestrowana",
+        code="PARTICIPANT_NOT_REGISTERED",
+        message="Użytkownik nie znajduje się na głównej liście zapisanych na to wydarzenie",
     )
 
 
 def external_service_error(service_name: str) -> AppException:
     return AppException(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        status_code=status.HTTP_502_BAD_GATEWAY,
         code="EXTERNAL_SERVICE_UNAVAILABLE",
         message=f"Błąd komunikacji z zewnętrznym modułem: {service_name}",
     )

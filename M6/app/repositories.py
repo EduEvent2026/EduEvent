@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AttendanceRecord
+from app.models import AttendanceRecord, EventProjection
 
 
 class IAttendanceRepository(ABC):
@@ -22,6 +22,13 @@ class IAttendanceRepository(ABC):
         self,
         event_id: UUID,
     ) -> list[AttendanceRecord]:
+        raise NotImplementedError
+    
+    @abstractmethod
+    def find_by_user_with_events(
+        self,
+        user_id: UUID,
+    ) -> list[tuple[AttendanceRecord, EventProjection]]:
         raise NotImplementedError
 
     @abstractmethod
@@ -54,12 +61,27 @@ class SqlAlchemyAttendanceRepository(IAttendanceRepository):
         self,
         event_id: UUID,
     ) -> list[AttendanceRecord]:
-
-        statement = select(AttendanceRecord).where(
-            AttendanceRecord.event_id == str(event_id)
-        )
-
+        statement = (
+                select(AttendanceRecord)
+                .where(AttendanceRecord.event_id == str(event_id))
+                .order_by(AttendanceRecord.marked_at.asc())
+            )
         return list(self.db.scalars(statement).all())
+
+    def find_by_user_with_events(
+        self,
+        user_id: UUID,
+    ) -> list[tuple[AttendanceRecord, EventProjection]]:
+        statement = (
+            select(AttendanceRecord, EventProjection)
+            .join(
+                EventProjection,
+                AttendanceRecord.event_id == EventProjection.id,
+            )
+            .where(AttendanceRecord.user_id == str(user_id))
+            .order_by(EventProjection.starts_at.desc())
+        )
+        return list(self.db.execute(statement).all())
 
     def save(
         self,
