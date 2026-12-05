@@ -18,15 +18,23 @@ class NotificationService:
         user_id: str,
         event_id: str,
         event_type: NotificationType,
+        event_title: str | None = None,
+        starts_at: datetime | None = None,
     ) -> None:
-        details = await self._event_client.get_event_details(event_id)
+        if event_title is None or starts_at is None:
+            details = await self._event_client.get_event_details(event_id)
+            event_title = event_title or details.title
+            starts_at = starts_at or details.starts_at
 
         if event_type == NotificationType.WAITLIST_PROMOTED:
-            title = f"Awans z listy rezerwowej: {details.title}"
-            message = f"Zwolniło się miejsce na wydarzenie '{details.title}'."
+            title = f"Awans z listy rezerwowej: {event_title}"
+            message = f"Zwolniło się miejsce na wydarzenie '{event_title}'."
+        elif event_type == NotificationType.REGISTRATION_CANCELLED:
+            title = f"Anulowano zapis: {event_title}"
+            message = f"Twój zapis na wydarzenie '{event_title}' został anulowany."
         else:
-            title = f"Potwierdzenie zapisu: {details.title}"
-            message = f"Zostałeś zapisany na wydarzenie '{details.title}'."
+            title = f"Potwierdzenie zapisu: {event_title}"
+            message = f"Zostałeś zapisany na wydarzenie '{event_title}'."
 
         notification = Notification(
             recipient_user_id=user_id,
@@ -38,14 +46,25 @@ class NotificationService:
         )
         self._db.add(notification)
 
-        reminder = Reminder(
-            recipient_user_id=user_id,
-            external_event_id=event_id,
-            event_title=details.title,
-            scheduled_for=details.starts_at - timedelta(hours=24),
-            status=ReminderStatus.SCHEDULED,
-        )
-        self._db.add(reminder)
+        if event_type == NotificationType.REGISTRATION_CANCELLED:
+            reminders = self._db.scalars(
+                select(Reminder).where(
+                    Reminder.recipient_user_id == user_id,
+                    Reminder.external_event_id == event_id,
+                    Reminder.status == ReminderStatus.SCHEDULED,
+                )
+            ).all()
+            for reminder in reminders:
+                reminder.status = ReminderStatus.CANCELLED
+        else:
+            reminder = Reminder(
+                recipient_user_id=user_id,
+                external_event_id=event_id,
+                event_title=event_title,
+                scheduled_for=starts_at - timedelta(hours=24),
+                status=ReminderStatus.SCHEDULED,
+            )
+            self._db.add(reminder)
         self._db.commit()
 
     def handle_m2_change(

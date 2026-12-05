@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Boolean, DateTime, Enum as SqlEnum, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,6 +10,8 @@ from app.database import Base
 
 class NotificationType(str, Enum):
     REGISTRATION = "REGISTRATION"
+    REGISTRATION_CONFIRMED = "REGISTRATION_CONFIRMED"
+    REGISTRATION_CANCELLED = "REGISTRATION_CANCELLED"
     WAITLIST_PROMOTED = "WAITLIST_PROMOTED"
     EVENT_CHANGED = "EVENT_CHANGED"
     EVENT_CANCELLED = "EVENT_CANCELLED"
@@ -55,12 +57,14 @@ class Reminder(Base):
 
 
 class NotificationRequestDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     type: NotificationType
-    event_id: str
-    user_id: str | None = None
-    user_ids: list[str] | None = None
-    title: str | None = None
-    new_starts_at: datetime | None = None
+    event_id: str = Field(alias="eventId")
+    user_id: str | None = Field(default=None, alias="userId")
+    user_ids: list[str] | None = Field(default=None, alias="userIds")
+    title: str | None = Field(default=None, alias="eventTitle")
+    new_starts_at: datetime | None = Field(default=None, alias="startsAt")
 
 
 class EventDetailsDto(BaseModel):

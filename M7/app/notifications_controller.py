@@ -106,11 +106,22 @@ class NotificationsController:
         self._extract_bearer_token(authorization)
         service = self._get_service(db)
 
-        if dto.type in {NotificationType.REGISTRATION, NotificationType.WAITLIST_PROMOTED}:
+        if dto.type in {
+            NotificationType.REGISTRATION,
+            NotificationType.REGISTRATION_CONFIRMED,
+            NotificationType.REGISTRATION_CANCELLED,
+            NotificationType.WAITLIST_PROMOTED,
+        }:
             if not dto.user_id:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id is required")
             try:
-                await service.handle_m4_event(dto.user_id, dto.event_id, dto.type)
+                await service.handle_m4_event(
+                    dto.user_id,
+                    dto.event_id,
+                    dto.type,
+                    event_title=dto.title,
+                    starts_at=dto.new_starts_at,
+                )
             except httpx.HTTPError as exc:
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
